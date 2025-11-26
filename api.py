@@ -1,4 +1,5 @@
 import csv
+import io
 
 from fastapi import FastAPI, UploadFile,File
 
@@ -22,14 +23,32 @@ def space(soldier_id:int):
 
 
 @app.post('/assignWithCsv')
-def assign_with_csv(file: UploadFile = File(...)):
-    data = []
-    with open(file.filename,encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            key = row['name']
-            data[key] = row
-    return data
+async def assign_with_csv(file: UploadFile = File(...)):
+    contents = await file.read()
+    decoded_data = contents.decode("utf-8")
+    csv_reader = csv.DictReader(io.StringIO(decoded_data))
+    data = list(csv_reader)
+    scv_f = csv.writer(data)
+    for item in data:
+        scv_f.writerow(item)
+    return {"filename":file.filename,"data:": scv_f}
 
 
-@app.
+
+
+
+
+
+
+@app.post('/initializeScheme')
+def initialize_scheme():
+    return "create db and table"
+
+
+@app.post('/release')
+def release():
+    return "release"
+
+@app.post('/appendWithCsv')
+def append_with_csv():
+    return "appendWithCsv"
